@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوال‌های سخت</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0;
+    min-height: 100vh;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 20px;
+    min-height: 100vh;
+    background: linear-gradient(-45deg, #FF6FD8, #7873F5, #4DE1D2, #FFD36E);
+    background-size: 400% 400%;
+    animation: gradientShift 14s ease infinite;
+    overflow: hidden;
+    position: relative;
+  }
+
+  @keyframes gradientShift{
+    0%{ background-position: 0% 50%; }
+    50%{ background-position: 100% 50%; }
+    100%{ background-position: 0% 50%; }
+  }
+
+  /* حباب‌های تزئینی پس‌زمینه */
+  .bubble{
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    pointer-events: none;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+    100%{ transform: translateY(-110vh) translateX(20px) scale(1.3); opacity: 0; }
+  }
+
+  .card{
+    background: rgba(255,255,255,0.97);
+    border-radius: 28px;
+    padding: 46px 34px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.4) inset;
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
+    animation: popIn .5s cubic-bezier(.34,1.56,.64,1);
+    z-index: 2;
+  }
+
+  @keyframes popIn{
+    0%{ transform: scale(0.85); opacity: 0; }
+    100%{ transform: scale(1); opacity: 1; }
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-40%; right:-30%;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(255,111,216,0.25), transparent 70%);
+    border-radius: 50%;
+  }
+  .card::after{
+    content:"";
+    position:absolute;
+    bottom:-40%; left:-30%;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(77,225,210,0.25), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .progress-wrap{
+    display:flex;
+    justify-content:center;
+    gap: 7px;
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 1;
+  }
+  .dot{
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #E4E1F5;
+    transition: all .3s ease;
+  }
+  .dot.active{
+    background: linear-gradient(135deg, #7873F5, #FF6FD8);
+    width: 26px;
+    border-radius: 5px;
+  }
+  .dot.done{
+    background: #4DE1D2;
+  }
+
+  .question{
+    font-size: 23px;
+    font-weight: 800;
+    color: #2E2E48;
+    margin: 6px 0 44px;
+    line-height: 1.8;
+    min-height: 95px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-area{
+    height: 76px;
+    z-index: 1;
+  }
+
+  .btn{
+    padding: 15px 38px;
+    font-size: 17px;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  .yes-btn{
+    background: linear-gradient(135deg, #4DE1D2, #34B24A);
+    color: #fff;
+    margin-left: 18px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .yes-btn:hover{
+    transform: scale(1.08);
+    box-shadow: 0 12px 26px rgba(52,178,74,0.4);
+  }
+  .yes-btn:active{ transform: scale(0.96); }
+
+  .no-btn{
+    background: linear-gradient(135deg, #FF6FD8, #D63C6E);
+    color: #fff;
+    position: absolute;
+    top: 0;
+    transition: left .28s cubic-bezier(.25,1,.5,1), top .28s cubic-bezier(.25,1,.5,1), transform .2s ease;
+  }
+
+  .final{
+    font-size: 21px;
+    font-weight: 800;
+    color: #2E2E48;
+    line-height: 2;
+    position: relative;
+    z-index: 1;
+  }
+  .final .emoji{ font-size: 52px; display:block; margin-bottom: 16px; }
+
+  .restart-btn{
+    margin-top: 22px;
+    padding: 13px 30px;
+    font-size: 14.5px;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #2E2E48, #4A4A72);
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 10px 24px rgba(46,46,72,0.35);
+    transition: transform .15s ease;
+  }
+  .restart-btn:hover{ transform: scale(1.05); }
+</style>
+</head>
+<body>
+
+<div class="card" id="card"></div>
+
+<script>
+// =====================================================
+// سوال‌ها رو همین‌جا خودت بنویس (باید دقیقاً ۵ تا باشه)
+// =====================================================
+const QUESTIONS = [
+  "بامن دوست میشی؟",
+  "میای با هم رابطه داشته باشیم؟",
+  "منو دوست داری؟",
+  "برای همیشه همو دوست داریم؟",
+  "تا اخر عمر با من میمونی؟"
+];
+// =====================================================
+
+const card = document.getElementById('card');
+let current = 0;
+
+// ---------- حباب‌های تزئینی پس‌زمینه ----------
+function spawnBubbles(){
+  for(let i=0;i<14;i++){
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 20 + Math.random()*60;
+    b.style.width = size+'px';
+    b.style.height = size+'px';
+    b.style.left = Math.random()*100+'vw';
+    b.style.bottom = '-10vh';
+    b.style.animationDuration = (10 + Math.random()*14)+'s';
+    b.style.animationDelay = (Math.random()*10)+'s';
+    document.body.appendChild(b);
+  }
+}
+spawnBubbles();
+
+function renderDots(){
+  let dots = '';
+  for(let i=0;i<QUESTIONS.length;i++){
+    let cls = 'dot';
+    if(i === current) cls += ' active';
+    else if(i < current) cls += ' done';
+    dots += `<div class="${cls}"></div>`;
+  }
+  return `<div class="progress-wrap">${dots}</div>`;
+}
+
+function renderQuestion(){
+  card.innerHTML = `
+    ${renderDots()}
+    <div class="question">${QUESTIONS[current]}</div>
+    <div class="btn-area">
+      <button class="btn yes-btn" id="yesBtn">بله 💚</button>
+      <button class="btn no-btn" id="noBtn">نه</button>
+    </div>
+  `;
+
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const btnArea = card.querySelector('.btn-area');
+
+  // موقعیت شروع دکمه‌ی «نه»: دقیقاً کنار دکمه‌ی «بله»، داخل ناحیه‌ی دکمه‌ها
+  requestAnimationFrame(function(){
+    const cardRect = card.getBoundingClientRect();
+    const areaRect = btnArea.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+    const startLeft = (yesRect.right - cardRect.left) + 16;
+    const startTop = (areaRect.top - cardRect.top);
+    noBtn.style.left = startLeft + 'px';
+    noBtn.style.top = startTop + 'px';
+  });
+
+  // فاصله‌ی امنی که اگه موس بهش نزدیک بشه، فرار می‌کنه (نه اینکه ناپدید بشه)
+  const SAFE_DISTANCE = 90;
+
+  function getBtnCenter(){
+    const r = noBtn.getBoundingClientRect();
+    return { x: r.left + r.width/2, y: r.top + r.height/2 };
+  }
+
+  function fleeFrom(clientX, clientY){
+    const cardRect = card.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+    const center = getBtnCenter();
+
+    // بردار فاصله از موس تا دکمه
+    let dx = center.x - clientX;
+    let dy = center.y - clientY;
+    let dist = Math.sqrt(dx*dx + dy*dy) || 1;
+
+    if(dist > SAFE_DISTANCE) return; // هنوز لازم نیست فرار کنه
+
+    // نرمال‌سازی جهت و حرکت به همون جهت (فرار)
+    dx /= dist; dy /= dist;
+    const jump = 110 + Math.random()*40;
+
+    // موقعیت فعلی نسبت به کارت
+    const curLeft = btnRect.left - cardRect.left;
+    const curTop = btnRect.top - cardRect.top;
+
+    let newLeft = curLeft + dx * jump;
+    let newTop = curTop + dy * jump;
+
+    // اگه به لبه‌ی کارت خورد، یه گوشه‌ی امن دیگه انتخاب کن
+    const maxX = cardRect.width - btnRect.width - 8;
+    const maxY = cardRect.height - btnRect.height - 8;
+
+    if(newLeft < 8 || newLeft > maxX || newTop < 8 || newTop > maxY){
+      newLeft = 8 + Math.random() * Math.max(maxX-8, 1);
+      newTop = 8 + Math.random() * Math.max(maxY-8, 1);
+    }
+
+    noBtn.style.left = newLeft + 'px';
+    noBtn.style.top = newTop + 'px';
+    noBtn.style.transform = 'none';
+  }
+
+  // تعقیب موس روی کل کارت، نه فقط خود دکمه (تا "فرار" واقعی حس بشه)
+  card.addEventListener('mousemove', function(e){
+    fleeFrom(e.clientX, e.clientY);
+  });
+
+  // موبایل: با هر لمس نزدیک، فرار کن
+  card.addEventListener('touchstart', function(e){
+    const t = e.touches[0];
+    fleeFrom(t.clientX, t.clientY);
+  }, { passive:true });
+
+  yesBtn.addEventListener('click', function(){
+    nextQuestion();
+  });
+}
+
+function nextQuestion(){
+  current++;
+  if(current < QUESTIONS.length){
+    renderQuestion();
+  } else {
+    renderFinal();
+  }
+}
+
+function renderFinal(){
+  card.innerHTML = `
+    <div class="final">
+      <span class="emoji">🎉</span>
+      واقعی 😍😍 خیلی من خوش شانسم!<br>
+باورم نمی شه منم تورو خیلی دوست دارم 
+    </div>
+    <button class="restart-btn" id="restartBtn">دوباره شروع کن</button>
+  `;
+  document.getElementById('restartBtn').addEventListener('click', function(){
+    current = 0;
+    renderQuestion();
+  });
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
